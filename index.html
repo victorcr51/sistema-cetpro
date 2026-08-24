@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CETPRO - Sistema de Verificación</title>
+    
+    <!-- Librería ExcelJS para generar reportes con diseño, colores y bordes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b, #0f2027);
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Logo flotante en la esquina superior izquierda */
+        .logo-corner {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            box-shadow: 
+                0 10px 20px rgba(0, 0, 0, 0.6),
+                inset 0 2px 4px rgba(255, 255, 255, 0.8),
+                0 0 15px rgba(56, 189, 248, 0.3);
+            transition: transform 0.4s ease;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .logo-corner:hover {
+            transform: scale(1.08) rotate(3deg);
+        }
+
+        .logo-corner img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* TEXTO DEL LADO IZQUIERDO (Centrado verticalmente) */
+        .text-side-left {
+            position: absolute;
+            left: 45px;
+            top: 50%;
+            transform: translateY(-50%);
+            max-width: 320px;
+            font-size: 28px;
+            font-weight: 800;
+            color: #38bdf8;
+            line-height: 1.3;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+            letter-spacing: 0.5px;
+            text-align: left;
+        }
+
+        .text-side-left span {
+            display: block;
+            font-size: 19px;
+            color: #94a3b8;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        /* TEXTO DEL LADO DERECHO (Centrado verticalmente) */
+        .text-side-right {
+            position: absolute;
+            right: 45px;
+            top: 50%;
+            transform: translateY(-50%);
+            max-width: 340px;
+            font-size: 32px;
+            font-weight: 800;
+            text-align: right;
+            line-height: 1.3;
+            text-shadow: 0 4px 20px rgba(56, 189, 248, 0.4);
+            background: linear-gradient(135deg, #38bdf8, #818cf8, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Ocultar textos laterales en pantallas de laptops reducidas o celulares */
+        @media (max-width: 1200px) {
+            .text-side-left, .text-side-right {
+                display: none;
+            }
+        }
+
+        /* Tarjetas principales */
+        .card {
+            background: rgba(30, 41, 59, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 480px;
+            width: 100%;
+            z-index: 5;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .card-wide {
+            max-width: 900px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2 {
+            color: #38bdf8;
+            text-align: center;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .sub-text {
+            color: #94a3b8;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Formulario */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 14px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            color: #f8fafc;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Botones */
+        .btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #0284c7, #38bdf8);
+            color: white;
+            box-shadow: 0 6px 20px rgba(2, 132, 199, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.6);
+        }
+
+        .btn-excel {
+            background: linear-gradient(90deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-excel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.6);
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            width: auto;
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Carnet Verificado */
+        .badge-verified {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 30px;
+            margin: 0 auto 12px auto;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .profesor-tag {
+            background: rgba(56, 189, 248, 0.1);
+            border-left: 4px solid #38bdf8;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #38bdf8;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        /* Tabla de Base de Datos en Pantalla */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 15px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background-color: #0284c7;
+            color: white;
+            padding: 12px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #334155;
+            color: #e2e8f0;
+        }
+
+        tr:nth-child(even) {
+            background-color: #1e293b;
+        }
+
+        tr:hover {
+            background-color: #334155;
+        }
+
+        .actions-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Logo flotante en la esquina superior izquierda -->
+    <div class="logo-corner" title="CETPRO ARZ. OSCAR ARNULFO ROMERO">
+        <img src="logo.png" alt="Logo CETPRO">
+    </div>
+
+    <!-- CONTENEDOR DE TEXTOS LATERALES (Se ocultan mediante JS) -->
+    <div id="textos-laterales">
+        <div class="text-side-left">
+            CETPRO ARZ. OSCAR ARNULFO ROMERO
+            <span>ANEXO TAMBORAPA PUEBLO</span>
+        </div>
+
+        <div class="text-side-right">
+            BIENVENIDO A NUESTRO INSTITUTO TECNOLÓGICO
+        </div>
+    </div>
+
+    <!-- SECCIÓN 1: Formulario de Registro -->
+    <div id="seccion-formulario" class="card">
+        <h1>Sistema de Verificación</h1>
+        <p class="sub-text">Ingrese los datos para verificar y registrar al alumno</p>
+
+        <form id="studentForm">
+            <div class="form-group">
+                <label for="nombres">Nombres:</label>
+                <input type="text" id="nombres" class="form-control" placeholder="Ej. Juan Carlos" required>
+            </div>
+
+            <div class="form-group">
+                <label for="apellidos">Apellidos:</label>
+                <input type="text" id="apellidos" class="form-control" placeholder="Ej. Pérez Gómez" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edad">Edad:</label>
+                    <input type="number" id="edad" class="form-control" placeholder="Ej. 18" min="1" max="100" required>
+                </div>
+                <div class="form-group">
+                    <label for="sexo">Sexo:</label>
+                    <select id="sexo" class="form-control" required>
+                        <option value="">Seleccione...</option>
+                        <option value="Masculino">Masculino</option>
+                        <option value="Femenino">Femenino</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="centroEducativo">Centro Educativo:</label>
+                <input type="text" id="centroEducativo" class="form-control" value="CETPRO ARZ. OSCAR ARNULFO ROMERO" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Verificar y Registrar Alumno ✨</button>
+        </form>
+    </div>
+
+    <!-- SECCIÓN 2: Carnet del Alumno Verificado -->
+    <div id="seccion-carnet" class="card hidden">
+        <div class="badge-verified">✓</div>
+        <h2 style="color:#34d399;">ALUMNO VERIFICADO</h2>
+        <p class="sub-text">El registro ha sido guardado en la base de datos</p>
+
+        <div class="profesor-tag">
+            👨‍🏫 DOCENTE: ALEJANDRO PAUL ARAUJO MORY
+        </div>
+
+        <button id="btnVerTabla" class="btn btn-primary">📋 Ver Base de Datos Completa</button>
+        <button id="btnNuevoRegistro" class="btn btn-secondary">+ Registrar Otro Alumno</button>
+    </div>
+
+    <!-- SECCIÓN 3: Base de Datos Acumulada y Descarga de Excel -->
+    <div id="seccion-tabla" class="card card-wide hidden">
+        <h2>Base de Datos de Alumnos</h2>
+        <p class="sub-text">Lista acumulada de todos los estudiantes registrados</p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Nombres</th>
+                        <th>Apellidos</th>
+                        <th>Edad</th>
+                        <th>Sexo</th>
+                        <th>Centro Educativo</th>
+                        <th>Fecha de Registro</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaCuerpo">
+                    <!-- Los datos se insertan dinámicamente aquí -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="actions-bar">
+            <button id="btnDescargarExcel" class="btn btn-excel">📊 Descargar Reporte Formateado en Excel</button>
+            <button id="btnVolverFormulario" class="btn btn-secondary">← Volver al Registro</button>
+        </div>
+        <div style="text-align: right; margin-top: 15px;">
+            <button id="btnBorrarBD" class="btn btn-danger">🗑️ Vaciar Base de Datos</button>
+        </div>
+    </div>
+
+    <!-- Enlace al archivo de JavaScript -->
+    <script src="Script1.js"></script>
+</body>
+</html>
